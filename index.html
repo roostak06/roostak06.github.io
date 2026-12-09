@@ -37,6 +37,11 @@
   <link rel="stylesheet" href="./styles.css?v=20">
   <link rel="stylesheet" href="./polish.css?v=5">
   <style id="articlesTeaser">
+  .hero-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:13px 16px;border-radius:14px;background:#ffffff26;border:1px solid #ffffff66;color:#fff;font-weight:800;font-size:.95rem;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,transform .2s}
+  .hero-guide:hover,.hero-guide:focus-visible{background:#ffffff3d;transform:translateY(-2px)}
+  .hero-guide .hg-main{display:flex;align-items:center;gap:8px}
+  .hero-guide .hg-arrow{font-size:1.1rem}
+  @media(min-width:700px){.hero-guide{width:fit-content;min-width:320px}}
   .articles-teaser .at-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
   .articles-teaser .at-card{flex:0 0 min(78vw,290px);scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--charcoal);text-decoration:none;box-shadow:var(--shadow);transition:transform .2s}
   .articles-teaser .at-card:hover{transform:translateY(-3px)}
@@ -80,6 +85,7 @@
       <h1>بازار آنلاین <span>خرید و فروش محصولات محلی</span></h1>
       <p class="hero-lead">محصولات محلی شهیدآباد، آوج، قاراقان و مناطق اطراف را ببین و مستقیم با سازنده یا فروشنده ارتباط بگیر.</p>
       <div class="hero-actions"><button type="button" class="btn btn-primary" id="heroShop">مشاهده محصولات</button><button type="button" class="btn btn-outline" id="heroSell">فروشنده شو</button></div>
+      <a class="hero-guide" href="/articles/"><span class="hg-main"><span aria-hidden="true">📖</span>راهنما برای خرید و فروشی بهتر</span><span class="hg-arrow" aria-hidden="true">←</span></a>
     </section>
     <section class="region-filter-section" aria-label="فیلتر منطقه">
       <div class="region-picker">
@@ -109,8 +115,8 @@
     </section>
     <div id="categorySections"></div>
     <section class="content-section articles-teaser" aria-labelledby="articlesTeaserTitle">
-      <div class="section-heading"><div><p class="eyebrow">بیشتر بدانید</p><h2 id="articlesTeaserTitle">راهنماها و مقاله‌ها</h2></div><a class="at-all" href="/articles/">همه مقاله‌ها ←</a></div>
-      <div class="at-row"><a class="at-card" href="/articles/how-to-buy-natural-honey/"><span class="at-ico" aria-hidden="true">🍯</span><strong>چطور عسل طبیعی بخریم؟ ۷ نکته قبل از خرید</strong><span class="at-meta">4 دقیقه مطالعه ←</span></a><a class="at-card" href="/articles/how-to-store-abghooreh/"><span class="at-ico" aria-hidden="true">🍋</span><strong>آبغوره خانگی را چطور نگه داریم؟</strong><span class="at-meta">3 دقیقه مطالعه ←</span></a><a class="at-card" href="/articles/safe-shopping-from-local-sellers/"><span class="at-ico" aria-hidden="true">🛡️</span><strong>راهنمای خرید امن از فروشندگان محلی</strong><span class="at-meta">4 دقیقه مطالعه ←</span></a></div>
+      <div class="section-heading"><div><p class="eyebrow">بیشتر بدانید</p><h2 id="articlesTeaserTitle">راهنماها و مقاله‌ها</h2></div><a class="at-all" href="/articles/">همه ۱۲ مقاله ←</a></div>
+      <div class="at-row"><a class="at-card" href="/articles/how-to-buy-natural-honey/"><span class="at-ico" aria-hidden="true">🍯</span><strong>چطور عسل طبیعی بخریم؟ ۷ نکته قبل از خرید</strong><span class="at-meta">۴ دقیقه مطالعه ←</span></a><a class="at-card" href="/articles/safe-shopping-from-local-sellers/"><span class="at-ico" aria-hidden="true">🛡️</span><strong>راهنمای خرید امن از فروشندگان محلی</strong><span class="at-meta">۴ دقیقه مطالعه ←</span></a><a class="at-card" href="/articles/start-selling-on-roostak/"><span class="at-ico" aria-hidden="true">🚀</span><strong>اولین فروش در روستاک؛ از ثبت‌نام تا اولین پیام</strong><span class="at-meta">۴ دقیقه مطالعه ←</span></a></div>
     </section>
     <section class="content-section" aria-labelledby="localMarketsTitle">
       <div class="section-heading"><div><p class="eyebrow">بازارهای محلی</p><h2 id="localMarketsTitle">روستاک در شهیدآباد، آوج و مناطق اطراف</h2></div></div>
