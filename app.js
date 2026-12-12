@@ -631,7 +631,7 @@ async function showProfileSettings(required = false) {
       <button class="btn btn-primary" type="submit">ذخیره تنظیمات</button>
     </form>`);
   let selectedAvatar = null;
-  $("avatarFile").addEventListener("change", async e => { const file=e.target.files?.[0]; if(!file)return; if(!file.type.startsWith("image/")){ $("profileError").textContent="فقط فایل تصویری انتخاب کن.";return;} if(file.size>5*1024*1024){ $("profileError").textContent="حجم عکس باید کمتر از ۵ مگابایت باشد.";e.target.value="";return;} try { selectedAvatar=await compressImage(file,450*1024); $("avatarPreview").src=URL.createObjectURL(selectedAvatar); $("avatarUrl").value=""; $("profileError").textContent=""; } catch(err){$("profileError").textContent=err.message||"خواندن عکس ناموفق بود.";} });
+  $("avatarFile").addEventListener("change", async e => { const file=e.target.files?.[0]; if(!file)return; if(!file.type.startsWith("image/")){ $("profileError").textContent="فقط فایل تصویری انتخاب کن.";return;} if(file.size>5*1024*1024){ $("profileError").textContent="حجم عکس باید کمتر از ۵ مگابایت باشد.";e.target.value="";return;} try { selectedAvatar=await compressImage(file,60*1024,400); $("avatarPreview").src=URL.createObjectURL(selectedAvatar); $("avatarUrl").value=""; $("profileError").textContent=""; } catch(err){$("profileError").textContent=err.message||"خواندن عکس ناموفق بود.";} });
   $("profileForm").addEventListener("submit", async e => {
     e.preventDefault();
     const display_name = $("displayName").value.trim();
@@ -640,7 +640,7 @@ async function showProfileSettings(required = false) {
     const payload = { display_name, avatar_url, bio: $("profileBio").value.trim() || null, phone: $("profilePhone").value.trim() || null, phone_public: $("phonePublic").checked, address: $("profileAddress").value.trim() || null, social: $("profileSocial").value.trim() || null, social_public: $("socialPublic").checked };
     const button = e.submitter; button.disabled = true;
     try {
-      if(selectedAvatar){ const path=`${state.user.id}/${crypto.randomUUID()}.jpg`; const {error:uploadError}=await state.client.storage.from("profile-images").upload(path,selectedAvatar,{contentType:"image/jpeg",upsert:false}); if(uploadError)throw new Error(uploadError.message.includes("Bucket not found")?"فضای ذخیره عکس پروفایل ساخته نشده؛ فایل SQL قابلیت‌های جدید را در Supabase اجرا کن.":uploadError.message); const {data}=state.client.storage.from("profile-images").getPublicUrl(path); payload.avatar_url=data.publicUrl; }
+      if(selectedAvatar){ const path=`${state.user.id}/${crypto.randomUUID()}.${selectedAvatar.type==="image/webp"?"webp":"jpg"}`; const {error:uploadError}=await state.client.storage.from("profile-images").upload(path,selectedAvatar,{contentType:selectedAvatar.type||"image/jpeg",cacheControl:"31536000",upsert:false}); if(uploadError)throw new Error(uploadError.message.includes("Bucket not found")?"فضای ذخیره عکس پروفایل ساخته نشده؛ فایل SQL قابلیت‌های جدید را در Supabase اجرا کن.":uploadError.message); const {data}=state.client.storage.from("profile-images").getPublicUrl(path); payload.avatar_url=data.publicUrl; }
       const { error } = await state.client.from("profiles").update(payload).eq("id", state.user.id);
       if (error) throw error;
       await loadProfile(); closeModal(); await showAccount(); toast("تنظیمات پروفایل ذخیره شد.");
@@ -789,7 +789,7 @@ async function showProductForm(existing = null) {
       <div class="field"><label for="productCategory">دسته‌بندی *</label><select id="productCategory" required><option value="">انتخاب دسته</option>${CATEGORIES.map(c=>`<option ${existing?.category === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}</select></div>
       <div class="field"><label for="productDescription">توضیحات</label><textarea id="productDescription" maxlength="3000" placeholder="درباره محصول یا خدمت بنویس...">${escapeHtml(existing?.description || "")}</textarea></div>
       <div class="field"><label for="productPrice">قیمت (اختیاری)</label><input id="productPrice" maxlength="80" value="${escapeHtml(existing?.price || "")}" placeholder="مثلاً ۱۵۰ هزار تومان یا توافقی"></div>
-      <div class="field"><label for="productImages">عکس‌ها (حداکثر ۳ عکس، هرکدام زیر ۵۰۰ کیلوبایت)</label><div class="custom-file-picker"><input id="productImages" class="visually-hidden-file" type="file" accept="image/*" multiple><label class="file-picker-button" for="productImages"><span class="file-picker-icon" aria-hidden="true">＋</span><span id="productImagesLabel">انتخاب عکس‌ها</span></label><span class="file-picker-hint">حداکثر ۳ عکس</span></div><div id="imagePreviews" class="image-preview-row"></div><p class="form-note">عکس‌ها پیش از آپلود در مرورگر فشرده می‌شوند.${edit ? " اگر عکس جدید انتخاب نکنی، عکس‌های فعلی حفظ می‌شوند." : ""}</p></div>
+      <div class="field"><label for="productImages">عکس‌ها (حداکثر ۳ عکس، حجم هر عکس خودکار کم می‌شود)</label><div class="custom-file-picker"><input id="productImages" class="visually-hidden-file" type="file" accept="image/*" multiple><label class="file-picker-button" for="productImages"><span class="file-picker-icon" aria-hidden="true">＋</span><span id="productImagesLabel">انتخاب عکس‌ها</span></label><span class="file-picker-hint">حداکثر ۳ عکس</span></div><div id="imagePreviews" class="image-preview-row"></div><p class="form-note">عکس‌ها پیش از آپلود در مرورگر فشرده می‌شوند.${edit ? " اگر عکس جدید انتخاب نکنی، عکس‌های فعلی حفظ می‌شوند." : ""}</p></div>
       <div class="field"><label>راه‌های ارتباطی</label><p class="form-note">شماره تلفن و شبکه اجتماعی از پروفایل عمومی تو نمایش داده می‌شوند و لازم نیست برای هر محصول دوباره واردشان کنی. برای تغییرشان به تنظیمات پروفایل برو.</p></div>
       <div class="field"><label for="productRegion">محل فروش *</label><select id="productRegion" required><option value="">انتخاب محل فروش</option>${ROOSTAK_REGIONS.map(r=>`<option value="${escapeHtml(r)}" ${productRegion(existing || {})===r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}</select><small class="form-note">انتخاب محل فروش برای ثبت محصول الزامی است.</small></div>
       <div class="field"><label for="productAddress">نشانی یا توضیح محل فروش (اختیاری)</label><input id="productAddress" maxlength="170" value="${escapeHtml((existing?.product_address || p.address || ""))}"></div>
@@ -802,7 +802,7 @@ async function showProductForm(existing = null) {
     $("productError").textContent = "";
     try {
       state.images = [];
-      for (const file of selected) state.images.push(await compressImage(file, 500 * 1024));
+      for (const file of selected) state.images.push(await compressImage(file, 150 * 1024, 1000));
       $("imagePreviews").innerHTML = state.images.map((blob,i)=>`<div class="image-preview"><img src="${URL.createObjectURL(blob)}" alt="پیش‌نمایش ${i+1}"><button type="button" data-remove-image="${i}" aria-label="حذف عکس">×</button><small>${(blob.size/1024).toFixed(0)} KB</small></div>`).join("");
       $("imagePreviews").querySelectorAll("[data-remove-image]").forEach(btn=>btn.addEventListener("click",()=>{state.images.splice(Number(btn.dataset.removeImage),1); $("productImages").value=""; $("imagePreviews").innerHTML=state.images.map((blob,i)=>`<div class="image-preview"><img src="${URL.createObjectURL(blob)}" alt="پیش‌نمایش ${i+1}"><button type="button" data-remove-image="${i}">×</button></div>`).join("");}));
     } catch(err) { $("productError").textContent = err.message; state.images=[]; }
@@ -812,8 +812,8 @@ async function showProductForm(existing = null) {
     try {
       const uploaded = edit && !state.images.length ? [...oldImages] : [];
       for (const blob of state.images) {
-        const path = `${state.user.id}/${crypto.randomUUID()}.jpg`;
-        const { error } = await state.client.storage.from("product-images").upload(path, blob, { contentType:"image/jpeg", upsert:false });
+        const path = `${state.user.id}/${crypto.randomUUID()}.${blob.type==="image/webp"?"webp":"jpg"}`;
+        const { error } = await state.client.storage.from("product-images").upload(path, blob, { contentType:blob.type||"image/jpeg", cacheControl:"31536000", upsert:false });
         if (error) throw error;
         const { data } = state.client.storage.from("product-images").getPublicUrl(path);
         uploaded.push(data.publicUrl);
@@ -831,20 +831,22 @@ async function showProductForm(existing = null) {
     } catch(err) { $("productError").textContent = err.message || "ثبت محصول انجام نشد."; button.disabled=false; }
   });
 }
-async function compressImage(file, maxBytes) {
+async function compressImage(file, maxBytes, maxDim = 1000) {
   if (!file.type.startsWith("image/")) throw new Error("فقط فایل تصویری انتخاب کن.");
   const image = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  let scale = Math.min(1, 1800 / Math.max(image.width,image.height));
-  let quality = 0.86, blob = null;
-  for (let attempt=0; attempt<18; attempt++) {
+  let scale = Math.min(1, maxDim / Math.max(image.width,image.height));
+  let quality = 0.8, blob = null, mime = "image/webp";
+  for (let attempt=0; attempt<20; attempt++) {
     canvas.width = Math.max(1, Math.round(image.width*scale)); canvas.height = Math.max(1, Math.round(image.height*scale));
-    const ctx=canvas.getContext("2d"); ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+    const ctx=canvas.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    blob = await new Promise(resolve=>canvas.toBlob(resolve,mime,quality));
+    // Some browsers (older Safari) cannot encode WebP and silently return PNG: fall back to JPEG.
+    if (blob && mime==="image/webp" && blob.type!=="image/webp") { mime="image/jpeg"; quality=0.8; continue; }
     if (blob && blob.size < maxBytes) return blob;
-    if (quality > 0.48) quality -= 0.1; else scale *= 0.82;
+    if (quality > 0.4) quality -= 0.1; else scale *= 0.85;
   }
-  if (!blob || blob.size >= maxBytes) throw new Error("حجم این عکس به کمتر از ۵۰۰ کیلوبایت نرسید؛ لطفاً عکس دیگری انتخاب کن.");
+  if (!blob || blob.size >= maxBytes) throw new Error("حجم این عکس به کمتر از " + Math.round(maxBytes/1024) + " کیلوبایت نرسید؛ لطفاً عکس دیگری انتخاب کن.");
   return blob;
 }
 function showSupportForm() {

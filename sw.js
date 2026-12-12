@@ -1,4 +1,4 @@
-const CACHE_NAME = "roostak-shell-v24";
+const CACHE_NAME = "roostak-shell-v25";
 const SHELL = ["./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).catch(() => {}));
